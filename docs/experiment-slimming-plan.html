@@ -306,7 +306,7 @@
       </nav>
       <div class="sidebar-note">
         <strong>文档定位</strong>
-        <p>内部文档（v1.8，已执行）。锁定 IEEE TMC 论文《DigiBoard》的<b>对比实验（TABLE III）</b>与<b>消融实验（TABLE VI）</b>两条实验线：逐项定位代码位置、执行仓库精简，并持续记录权重回迁与复现进展（§6）。</p>
+        <p>内部文档（v1.9，已执行）。锁定 IEEE TMC 论文《DigiBoard》的<b>对比实验（TABLE III）</b>与<b>消融实验（TABLE VI）</b>两条实验线：逐项定位代码位置、执行仓库精简，并持续记录权重回迁与复现进展（§6）。</p>
       </div>
     </aside>
     <main id="main-content">
@@ -316,7 +316,7 @@
           <h1>PaddleSeg 实验代码精简方案</h1>
           <p class="hero-lead">把论文《DigiBoard: Occlusion-Free Whiteboard Digitization at the Edge》(IEEE TMC) 的<b>对比实验</b>与<b>消融实验</b>两类实验，一次性映射到 PaddleSeg 的配置、模型、骨干、数据集与运行产物上；再据此把当前 5.6 万个文件、约 8 GB 的仓库收敛为一条「最小可复现」实验线。仓库已完成精简，进入权重回迁与复现阶段。<b>已核实「Ours」= <code>repvit_v8_7</code>（<code>MobileSegV2</code> + <code>RepViTBackboneV8</code>，权重结构核验）——配置、注册与权重均已就位</b>，见 §2.2 与 §6.2。</p>
           <div class="meta-row" aria-label="文档元数据">
-            <span>版本 1.8（已执行）</span>
+            <span>版本 1.9（已执行）</span>
             <span>更新日期：2026-10-13</span>
             <span>依据：TMC-DigiBoard（13 页）</span>
             <span>佐证：<code>Desktop\结果.md</code>（实验日志）</span>
@@ -362,7 +362,7 @@
           </table>
         </div>
         <p class="tbl-cap">TABLE III · PP-HumanSeg14K 基准上的性能对比（复刻自论文原文）。Fig. 7 为同一批模型在 Portrait16K 上的定性可视化对比。</p>
-        <p class="note"><b>PSNR / SSIM 为新增列</b>（论文原表没有），由仓库的 <code>tools/val.py</code> 在本机实测，算在<b>二值化前景掩膜</b>上（见 §7.1）。<b>「—」= 该行暂无本地 checkpoint</b>：<b>Ours 的权重已于 2026-10-13 找回并归档（<code>weights/repvit_v8_7/</code>，PSNR / SSIM 待补算）</b>；DeepLabV3p / PP-LiteSeg 的 checkpoint 仍未寻回，需重训或继续找回。另：PP-HumanSegV2-Lite 本次实测 mIoU 为 <b>0.8653</b>，与论文原表的 0.8631 略有差异（非同一轮训练）。</p>
+        <p class="note"><b>PSNR / SSIM 为新增列</b>（论文原表没有），由仓库的 <code>tools/val.py</code> 在本机实测，算在<b>二值化前景掩膜</b>上（见 §7.1）。<b>「—」= 该行暂无本地 checkpoint</b>：<b>Ours 的权重已于 2026-10-13 找回并归档（<code>weights/repvit_v8_7/</code>，PSNR / SSIM 待补算）</b>；<b>DeepLabV3p / PP-LiteSeg 的 checkpoint 已于 2026-10-13 找到并归档（<code>weights/deeplabv3p_resnet18_os8/</code>、<code>weights/pp_liteseg_stdc2/</code>，结构校验见 §6.2），PSNR / SSIM 待补算。</b>另：PP-HumanSegV2-Lite 本次实测 mIoU 为 <b>0.8653</b>，与论文原表的 0.8631 略有差异（非同一轮训练）。</p>
         <h3 class="sub-heading" id="ablation">1.2 消融实验（TABLE VI + Fig. 10）</h3>
         <p class="note">在 PP-HumanSeg14K 上，从 RepViT 基线出发，按 <b>GAM → ASPP → PPM → MSF</b> 的次序逐步加模块，观察 mIoU 与延迟的联合变化。论文结论：完整 EASPP（GAM + PPM(124) + ASPP + MSF）达到 90.96% mIoU，且延迟 10.64 ms 优于基线之外的多数中间体。Fig. 10 另给出<b>掩码形态学膨胀</b>的定性消融（修复边界残留）。</p>
         <div class="table-wrap">
@@ -885,17 +885,22 @@
               <tr><td><code>mobilesegv9.py</code>（PPM-only 版，与 <code>_16</code> 权重结构精确一致）安装 + 注册</td><td><code>paddleseg/models/mobilesegv9.py</code>；<code>models/__init__.py</code> 增 <code>from .mobilesegv9 import MobileSegV9</code></td></tr>
               <tr><td><code>repvit_v8_16.yml</code> 补回（消融配置至此全部就位）</td><td><code>configs/quick_start/repvit_v8_16.yml</code></td></tr>
               <tr><td>4 个权重归档 + <code>.gitignore</code> 开例外（<code>!weights/*/model.pdparams</code> / <code>!weights/*/model.pdstates</code>），随仓库入库</td><td><code>weights/repvit_v8_{7,9,15,16}/</code></td></tr>
+              <tr><td><b>对比侧 2 个基线权重归档</b>（<code>DeepLabV3p</code>、<code>PP-LiteSeg</code>，各约 48 MB，均 <code>num_classes: 2</code>；TABLE III 另 3 行 <code>BiSeNetV2</code> / <code>PP-HumanSegV2-Lite</code> / <code>EfficientFormerV2-Seg</code> 的本机权重仍缺）</td><td><code>weights/deeplabv3p_resnet18_os8/</code>、<code>weights/pp_liteseg_stdc2/</code></td></tr>
+              <tr><td><code>repvit_v8_15.yml</code> 的 <code>type</code> 按权重结构由 <code>MobileSegV9</code> 改指 <code>MobileSegV4</code>（改动理由写进 yml 注释）</td><td><code>configs/quick_start/repvit_v8_15.yml</code></td></tr>
+              <tr><td>新增归档索引：6 个权重 ↔ 配置 ↔ 论文行 ↔ 结构实证 ↔ 运行命令</td><td><code>weights/README.md</code></td></tr>
+              <tr><td>新增运行手册：环境、逐行 <code>tools/val.py</code> 复算命令、<code>_9</code> 的静默陷阱、结构对照表</td><td><code>docs/experiment-runbook.md</code></td></tr>
             </tbody>
           </table>
         </div>
         <div class="callout warning">
           <div>
-            <span class="callout-label">仍缺 · 三件</span>
+            <span class="callout-label">仍缺 · 三件（2026-10-13 二次核验后）</span>
             <h3>下一步要凑齐的东西</h3>
           </div>
-          <p><b>① <code>repvit_v8_9</code> 的原类代码</b>——权重含 <code>input_conv</code> 与 fusion 640，仓库与本次回迁件中均无此实现；需从另一台电脑的 <code>消融实验.md</code>「<code>3.PPM不进行逐元素相加和ASPP以及自身进行拼接</code>」小节取回。若其类名同为 <code>MobileSegV9</code>，装入时需改名或并入同文件避免注册冲突。</p>
-          <p><b>② <code>repvit_v8_15.yml</code> 的 <code>type</code></b>——现值 <code>MobileSegV9</code>（PPM-only），与 ASPP-only 权重不匹配；把 <code>type</code> 改为 <code>MobileSegV4</code> 即可加载（或保留原 yml，跑 val 时用副本）。</p>
-          <p><b>③ 对比侧 <code>DeepLabV3p</code> / <code>PP-LiteSeg</code> 的权重</b>——仍无。另：<code>data/portrait14k</code> 数据集在另一台电脑上，未随本次回迁；本机（macOS）无 paddle 环境，本次仅完成静态落位与结构核验，未做 <code>import</code> 冒烟。</p>
+          <p><b>① <code>repvit_v8_9</code> 的原类代码</b>——权重含 <code>input_conv</code> + <code>stages</code>（PPM 三分支）+ <code>global_context</code>，fusion 640 = 128×5；仓库与两批回迁件里都没有对应实现，需从 <code>消融实验.md</code>「<code>3.PPM不进行逐元素相加和ASPP以及自身进行拼接</code>」小节取回。<b>注意：<code>repvit_v8_9.yml</code> 现值 <code>type: MobileSegV4</code>，与权重严格比对为 <span class="tag danger">不匹配</span>（V4 的 fusion 是 384）。直接跑不会报错——Paddle 的 <code>set_state_dict</code> 只告警不抛异常——但 <code>fusion_conv</code> 会保持随机初始化，出数没有意义；补类或重训之前，这一行先不要出数。</b></p>
+          <p><b>② <code>data/portrait14k</code> 数据集</b>——两张表都在 PP-HumanSeg14K 上跑（2431 张验证图；Portrait16K 口径 2779 张），数据集不入 git、仍在另一台电脑。复算 mIoU / PSNR / SSIM / 时序一致性必需。</p>
+          <p><b>③ 对比侧另 3 个 checkpoint</b>——<code>BiSeNetV2</code> / <code>PP-HumanSegV2-Lite</code> / <code>EfficientFormerV2-Seg</code>：§7.1 那轮实测是在另一台机器的 <code>output/</code> 下跑的（<code>bisenet</code> / <code>portrait_pp_humansegv2_lite</code> / <code>efficentv2</code>），本机 <code>weights/</code> 未归档。要在本机补算这三行，需把对应 <code>best_model</code> 一起取回。</p>
+          <p class="note"><b>2026-10-13 二次核验：</b>对比侧 <code>DeepLabV3p</code> / <code>PP-LiteSeg</code> 权重已找到并归档；<code>repvit_v8_15.yml</code> 的 <code>type</code> 已按权重结构改指 <code>MobileSegV4</code>。本机（macOS / Apple Silicon）已临时建起 <code>paddlepaddle 3.0.0</code> CPU 环境，实测完成 <code>import paddleseg</code> 冒烟、6 个 checkpoint 的逐键与形状严格比对（<b>5 MATCH / 1 MISMATCH</b>）、<code>tools/model_info.py</code> 指标复算（Params / FLOPs 与论文一致）以及 <code>tools/val.py</code> · <code>tools/train.py</code> 在合成小数据上的全流程跑通；明细见 <code>weights/README.md</code>，逐行复算命令与 <code>_9</code> 陷阱见 <code>docs/experiment-runbook.md</code>。</p>
         </div>
       </section>
       <!-- ==================== 7 eval extension ==================== -->
@@ -1060,10 +1065,10 @@ docker run --gpus all -it --rm --shm-size=8g \
         </div>
         <div class="callout warning">
           <div>
-            <span class="callout-label">当前约束（2026-10-13 更新）</span>
-            <h3>权重已回迁 4 个；只剩 DeepLabV3p / PP-LiteSeg 与 <code>v8_9</code> 原类</h3>
+            <span class="callout-label">当前约束（2026-10-13 二次更新）</span>
+            <h3>6 个权重全在手；只剩 <code>v8_9</code> 原类与 <code>data/portrait14k</code> 数据集</h3>
           </div>
-          <p>2026-10-13 从服务器回迁 <code>repvit_v8_7 / _9 / _15 / _16</code> 四个 checkpoint（归档于 <code>weights/</code>，结构核验见 §6.2）与 <code>MobileSegV9</code> 类、<code>repvit_v8_16.yml</code> 配置。<b>Ours（TABLE III / TABLE VI 末行）与 <code>repvit_v8_16</code>、<code>repvit_v8_15</code> 已具备复算条件</b>（_15 需把 <code>repvit_v8_15.yml</code> 的 <code>type</code> 改指 <code>MobileSegV4</code>，或取回「5.只有ASPP」原类补建）。仍缺：<b>①</b> <code>repvit_v8_9</code> 的原类代码（含 <code>input_conv</code> 的变体，需从另一台电脑取回）；<b>②</b> <code>DeepLabV3p</code>、<code>PP-LiteSeg</code> 的对比权重；<b>③</b> <code>data/portrait14k</code> 数据集（复算必需，在另一台电脑）。<code>repvit_v8_1</code> 的 <code>pretrained/repvitv1/…</code> 引用问题不变（旁支，不进表）。</p>
+          <p>两批回迁合计 <b>6 个 checkpoint</b> 已归档 <code>weights/</code>：消融侧 <code>repvit_v8_7 / _9 / _15 / _16</code>，对比侧 <code>deeplabv3p_resnet18_os8</code> / <code>pp_liteseg_stdc2</code>。用本机 <code>paddlepaddle 3.0.0</code> 逐键 + 形状<b>严格</b>比对：<b>5 个 MATCH</b>（含 <code>_15</code> 改指 <code>MobileSegV4</code> 之后），<b>1 个 MISMATCH</b>（<code>v8_9</code>，原类缺）。指标复算与论文口径一致：DeepLabV3p <b>12.379M / 7.825G</b>（论文 12.38M / 7.825G）、PP-LiteSeg <b>12.076M / 1.303G</b>（12.08M / 1.303G）、Ours <b>1.970M / 0.103G</b>（1.97M / 0.102G）、PP-HumanSegV2-Lite <b>2.972M / 0.207G</b>（2.97M / 0.207G）。仍缺：<b>①</b> <code>repvit_v8_9</code> 的原类代码（含 <code>input_conv</code> 的变体）；<b>②</b> <code>data/portrait14k</code> 数据集（复算必需）；<b>③</b> 对比侧 <code>BiSeNetV2</code> / <code>PP-HumanSegV2-Lite</code> / <code>EfficientFormerV2-Seg</code> 三个 checkpoint（此前在另一台机器的 <code>output/</code> 下实测，本机未归档）。<code>repvit_v8_1</code> 的 <code>pretrained/repvitv1/…</code> 引用问题不变（旁支，不进表）。</p>
         </div>
         <h3 class="sub-heading">9.1 P0 —— 现在就能做</h3>
         <div class="table-wrap compact">
@@ -1098,7 +1103,7 @@ docker run --gpus all -it --rm --shm-size=8g \
           <table>
             <thead><tr><th>#</th><th>任务</th><th>对应专家意见</th><th>说明</th></tr></thead>
             <tbody>
-              <tr><td>13</td><td>补齐 TABLE III 缺的两行（DeepLabV3p / PP-LiteSeg）与 TABLE VI 四行（Ours / <code>_9</code> / <code>_15</code> / <code>_16</code>）的 mIoU / PSNR / SSIM / 时序一致性</td><td>③</td><td>权重已回迁 <code>weights/</code>（§6.2）：Ours 与 <code>_16</code> 一条 <code>tools/val.py</code> 即可；<code>_15</code> 先改 yml 的 <code>type</code>；<code>_9</code> 等原类；DeepLabV3p / PP-LiteSeg 权重仍缺</td></tr>
+              <tr><td>13</td><td>补齐 TABLE VI 四行（Ours / <code>_9</code> / <code>_15</code> / <code>_16</code>）与 TABLE III 两行（DeepLabV3p / PP-LiteSeg）的 mIoU / PSNR / SSIM / 时序一致性</td><td>③</td><td>6 个权重已全部归档 <code>weights/</code>（§6.2）：Ours / <code>_15</code>（yml 已改指 V4）/ <code>_16</code> / DeepLabV3p / PP-LiteSeg <b>五条可直接跑 <code>tools/val.py</code></b>；<code>_9</code> 等原类。仍欠 <code>data/portrait14k</code></td></tr>
               <tr><td>14</td><td><span class="tag ok">已完成 2026-10-13</span> Ours（<code>repvit_v8_7</code>）权重核验：确认它确实等于论文 TABLE III / TABLE VI 末行的那次训练</td><td>③</td><td>融合层 <code>(128,768)</code> = 128×6 证实为 <code>MobileSegV2</code> 实现；<code>结果.md</code> 的「V3」口径不成立；§2.6 分歧解决</td></tr>
               <tr><td>15</td><td>若 <code>v8_9</code> 原类始终取不回：改为重训该行（<code>data/portrait14k</code> 在另一台电脑，拿到后可跑）</td><td>③</td><td>其余三行权重已在手，无需重训；重训会得到不同数值，论文里需注明，建议只作补充</td></tr>
               <tr><td>16</td><td>论文表格口径最终对齐：哪一栏用<b>掩膜</b>口径、哪一栏用<b>恢复</b>口径，避免同一张表混用两个 SSIM</td><td>③</td><td>§7.1 与 §7.3 已把两套口径分清</td></tr>
@@ -1145,11 +1150,12 @@ docker run --gpus all -it --rm --shm-size=8g \
               <tr><td>1.6</td><td>2026-10-12</td><td><b>TODO 清单。</b>按「现在能不能做」把专家六条意见拆成 P0 / P1 / P2：P0 八项不依赖那批暂时取不到的权重（叙事重构、离线批处理通道、合成遮挡生成器、恢复质量与端到端 baseline、主动书写量化、部署日志、录制与用户研究方案），P1 四项需时间/设备/被试，P2 四项被缺失权重卡住。新增 §9。</td></tr>
               <tr><td>1.7</td><td>2026-10-12</td><td>端上改动推送到配套仓库 <code>Me106y/dashboard-ios</code>（提交 <code>5fe8b68</code>：<code>DeviceStats</code>、<code>RestorationMetrics</code>、<code>FrameCapture.makeImage</code>、<code>eval_restoration_video.py</code>）；§8.2 补记该仓库。</td></tr>
               <tr><td>1.8</td><td>2026-10-13</td><td><b>权重回迁与结构核验。</b>从服务器回迁 4 个消融 checkpoint（<code>repvit_v8_7 / _9 / _15 / _16</code>）与 <code>MobileSegV9</code> 类、<code>repvit_v8_16.yml</code> 配置：类已安装注册、消融配置 100% 就位、权重归档至新目录 <code>weights/</code>（<code>.gitignore</code> 开例外，随仓库入库）。逐键解包核验：<code>_7</code> = <code>MobileSegV2</code>（<b>V2 vs V3 口径定案</b>）、<code>_16</code> = <code>MobileSegV9</code>（PPM-only）、<code>_15</code> = <code>MobileSegV4</code> 结构（yml 的 <code>type</code> 待改）、<code>_9</code> 原类仍缺。同步刷新 §1.1 / §1.2 / §2.1–2.3 / §2.6–2.7 的到位状态，新增 §6.1 / §6.2，重写 §9 约束与 9.3。</td></tr>
+              <tr><td>1.9</td><td>2026-10-13</td><td><b>权重补齐与本机复算验证。</b>① 找到并归档对比侧两个基线权重——<code>weights/deeplabv3p_resnet18_os8/</code>、<code>weights/pp_liteseg_stdc2/</code>（各约 48 MB，<code>num_classes: 2</code>）——TABLE III 至此 Ours + 这两行共 3 行有本机权重（另 3 行 <code>BiSeNetV2</code> / <code>PP-HumanSegV2-Lite</code> / <code>EfficientFormerV2-Seg</code> 的 checkpoint 此前是在另一台机器的 <code>output/</code> 下实测的，本机 <code>weights/</code> 未归档）；② <code>repvit_v8_15.yml</code> 的 <code>type</code> 按权重结构由 <code>MobileSegV9</code> 改指 <code>MobileSegV4</code>（改动理由写进 yml 注释）；③ 在 macOS（Apple Silicon）临时搭建 <code>paddlepaddle 3.0.0</code> CPU 环境完成实测：<code>import paddleseg</code> 冒烟通过、6 个 checkpoint 逐键 + 形状严格比对（<b>5 MATCH / 1 MISMATCH</b>，<code>_9</code> 因原类缺）、<code>tools/model_info.py</code> 复算 Params / FLOPs 与论文一致、<code>tools/val.py</code> 与 <code>tools/train.py</code> 在合成小数据上全流程跑通；④ 新增 <code>weights/README.md</code>（归档 ↔ 配置 ↔ 论文行 ↔ 结构实证 ↔ 运行命令）与 <code>docs/experiment-runbook.md</code>（逐行复算命令与 <code>_9</code> 陷阱）。剩余缺口收敛为两项：<code>v8_9</code> 原类与 <code>data/portrait14k</code> 数据集。</td></tr>
             </tbody>
           </table>
         </div>
         <div class="document-control">
-          <span>PaddleSeg 实验代码精简方案 · v1.8（已执行）· 2026-10-13</span>
+          <span>PaddleSeg 实验代码精简方案 · v1.9（已执行）· 2026-10-13</span>
           <span>依据论文：DigiBoard (IEEE TMC) · 目标仓库：<code>Desktop\PaddleSeg</code></span>
         </div>
       </section>

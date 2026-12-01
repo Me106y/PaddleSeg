@@ -59,7 +59,10 @@ loss:
   coef: [1, 1, 1]
 
 model:
-  type: MobileSegV9
+  # 2026-10-13 权重结构核验：weights/repvit_v8_15 的 cm 只含 aspp_convs/fusion_conv/conv_out
+  # （fusion 输入 384 = 128x3，无 global_context / stages / input_conv），即 ASPP-only 实现。
+  # 原记录（消融实验.md「5.只有ASPP」）写作 MobileSegV9，与权重不符；此处改指 MobileSegV4。
+  type: MobileSegV4
   num_classes: 2
   backbone:
     type: RepViTBackboneV8
